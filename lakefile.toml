@@ -1,0 +1,17 @@
+name = "BorsRARVerification"
+version = "0.1.0"
+defaultTargets = ["RARTOVBase", "AppendixC", "PhysicalBridge"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5e72202a29439c40e312324b7ad3cfe0de53ddec"
+
+[[lean_lib]]
+name = "RARTOVBase"
+
+[[lean_lib]]
+name = "AppendixC"
+
+[[lean_lib]]
+name = "PhysicalBridge"
