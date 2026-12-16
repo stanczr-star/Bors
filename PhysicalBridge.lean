@@ -29,6 +29,7 @@ theorem phase_x_derivative (κ χ mf G c hp : ℝ) (m u : ℝ → ℝ) (s : ℝ)
     (hr.mul_const (c^2)) (by positivity)
   convert h using 1 <;> first | rfl | (funext t; rfl) | (
     unfold X Y compactnessRatio phaseDensity
+    simp only [Function.comp_apply]
     field_simp [ne_of_gt hc, ne_of_gt (Real.exp_pos s)] <;> ring)
 
 /-- Conversion of the potential equation and the EOS derivative to y'. -/
@@ -58,7 +59,8 @@ theorem phase_y_derivative (κ χ mf G c hp : ℝ) (m u : ℝ → ℝ) (s : ℝ)
   have hD : 0 < 4*momentA κ χ (u (Real.exp s))+5*momentB κ χ (u (Real.exp s))+momentC κ χ (u (Real.exp s)) := by positivity
   convert h using 1 <;> try rfl
   all_goals first
-  | (funext t; unfold Y phaseDensity; ring)
+  | (funext t; unfold Y phaseDensity;
+      simp only [Pi.mul_apply, Pi.pow_apply, Function.comp_apply] <;> ring)
   | -- Preserve the horizon factor as a nonzero expression until denominators are cleared.
     have hx0 : 1-X G c m s ≠ 0 := ne_of_gt (sub_pos.mpr hx)
     have hxEq : X G c m s = 2*G*m (Real.exp s)/(Real.exp s*c^2) := rfl
