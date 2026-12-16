@@ -21,6 +21,18 @@ The filled Lyapunov barrier gives the compactness bound
 2Gm(r)/(rc²) < X* ≈ 0.67343859.
 The numerical trajectory itself is not Lean-certified.
 
+### Extended Lean 4 verification
+
+- **Status:** Success
+- **Duration:** 2 minutes 47 seconds
+- **Workflow:** Verify RAR-TOV and Appendix C #9
+- **Commit:** `64eb878`
+- **Appendix C:** Formally verified
+- **Physical TOV bridge:** Formally verified
+- **Axiom audit:** Passed
+- **Unfinished proofs in audited declarations:** None
+- **Verification date:** 16 December 2026
+
 The included PDF has 22 pages.
 
 Package contents
