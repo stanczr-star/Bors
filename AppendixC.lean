@@ -199,7 +199,6 @@ theorem fluid_excess_square (κ χ u mf c hp : ℝ)
   have hA := momentA_pos κ χ u hκ hχ hu hδ
   have hb : 0 < beta κ u := div_pos hκ hδ
   have hV := (variance_certificate κ χ u hκ hχ hu hδ).2
-  dsimp only at hV
   have hV' : (∫ q in (0:ℝ)..cutoff κ u, (energyOccupation κ χ u q / sigma q) *
       (1-(momentB κ χ u / momentA κ χ u)*sigma q^2)^2) =
       (momentA κ χ u * momentC κ χ u - momentB κ χ u ^ 2) / momentA κ χ u := by
