@@ -3,7 +3,7 @@ import RARTOVBase
 /-! Appendix C supplement for arXiv:2611.28278v1.
     Uses the existing analytic differentiation results; the strict square
     estimate is a new proof in the energy coordinate q = β ξ.
-    This source is a candidate until the pinned CI build succeeds. -/
+    Revision 2: addresses diagnostics from CI run #2. Candidate until CI succeeds. -/
 noncomputable section
 open Set Filter MeasureTheory
 open scoped Topology Interval
@@ -22,7 +22,7 @@ theorem pressure_weight_deriv (q : ℝ) (hq : 0 < q) :
   have hd := ((hasDerivAt_id q).const_add 1).mul
     (((hasDerivAt_sigma q hq).pow 3).div_const 3)
   convert hd using 1 <;> try rfl
-  simp only [R, Q, id_eq]
+  simp only [R, Q, id_eq, Pi.pow_apply]
   field_simp [ne_of_gt (sigma_pos q hq)] <;> ring
 
 /-- Energy-coordinate version of (C.15). -/
@@ -34,7 +34,7 @@ theorem density_weight_deriv (q : ℝ) (hq : 0 < q) :
     funext t; unfold R; ring
   rw [he]
   convert hd using 1 <;> try rfl
-  simp only [R, Q, id_eq]
+  simp only [R, Q, id_eq, Pi.pow_apply]
   field_simp [ne_of_gt (sigma_pos q hq)] <;> ring
 
 /-- Strict variance estimate: the weight ratio cannot be constant on the
@@ -88,29 +88,43 @@ theorem variance_certificate (κ χ u : ℝ) (hκ : 0 < κ) (hχ : 0 ≤ χ)
         have hmul := mul_pos ht hdiff
         nlinarith [hn.1, hn.2]
       rcases hn with h | h
-      · exact ⟨q₁, hq₁, div_pos (mul_pos (energyOccupation_pos κ χ u q₁ hκ hχ hδ hq₁.2) ((sq_pos_of_ne_zero h))) (by linarith)⟩
-      · exact ⟨q₂, hq₂, div_pos (mul_pos (energyOccupation_pos κ χ u q₂ hκ hχ hδ hq₂.2) ((sq_pos_of_ne_zero h))) (by linarith)⟩
+      · exact ⟨q₁, ⟨hq₁.1.le, hq₁.2.le⟩, div_pos (mul_pos (energyOccupation_pos κ χ u q₁ hκ hχ hδ hq₁.2) (sq_pos_of_ne_zero h)) (by linarith only [hL])⟩
+      · exact ⟨q₂, ⟨hq₂.1.le, hq₂.2.le⟩, div_pos (mul_pos (energyOccupation_pos κ χ u q₂ hκ hχ hδ hq₂.2) (sq_pos_of_ne_zero h)) (by linarith only [hL])⟩
   have hle : (∫ q in (0:ℝ)..L, low q) ≤ ∫ q in (0:ℝ)..L, v q := by
     apply intervalIntegral.integral_mono_on_of_le_Ioo hL.le
       (hlow.intervalIntegrable (μ := volume) 0 L) hv
     intro q hq
-    have hs := sigma_pos q hq.1
+    have hq0 : 0 < q := hq.1
+    have hqL : q < L := hq.2
+    have hs := sigma_pos q hq0
     have hsle : sigma q ≤ L+1 := by
       have hs2 := sigma_sq q hq.1.le
       have hh : q*(q+2) ≤ L*(L+2) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hq.2.le) (show 0 ≤ L+q+2 by linarith)]
+        have hp : 0 ≤ L+q+2 := by linarith only [hL, hq0]
+        nlinarith only [mul_nonneg (sub_nonneg.mpr hqL.le) hp]
       by_contra hn
-      have hprod := mul_pos (sub_pos.mpr (lt_of_not_ge hn)) (show 0 < sigma q + (L+1) by linarith)
-      nlinarith
+      have hgt : L+1 < sigma q := lt_of_not_ge hn
+      have hsum : 0 < sigma q + (L+1) := by linarith only [hs,hL]
+      have hprod := mul_pos (sub_pos.mpr hgt) hsum
+      nlinarith only [hprod, hs2, hh, hL]
     have hfq : 0 ≤ F q := energyOccupation_nonneg κ χ u q hκ hχ hδ hq.2.le
     change F q * p q / (L+1) ≤ F q / sigma q * p q
     rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_left (mul_nonneg hfq (sq_nonneg _)) hs hsle
   have hpos : 0 < ∫ q in (0:ℝ)..L, v q := lt_of_lt_of_le hlowpos hle
   refine ⟨hpos, ?_⟩
-  have hiA := (hF.mul (continuous_sigma.pow 3)).intervalIntegrable (μ := volume) 0 L
-  have hiB := (hF.mul continuous_sigma).intervalIntegrable (μ := volume) 0 L
-  have hiC := intervalIntegrable_momentC κ χ u hκ hχ hu hδ
+  have hiA : IntervalIntegrable (fun q => F q * sigma q ^ 3) volume 0 L :=
+    (hF.mul (continuous_sigma.pow 3)).intervalIntegrable (μ := volume) 0 L
+  have hiB : IntervalIntegrable (fun q => F q * sigma q) volume 0 L :=
+    (hF.mul continuous_sigma).intervalIntegrable (μ := volume) 0 L
+  have hiC : IntervalIntegrable (fun q => F q / sigma q) volume 0 L :=
+    intervalIntegrable_momentC κ χ u hκ hχ hu hδ
+  have hiBt : IntervalIntegrable (fun q => (-2*t)*(F q*sigma q)) volume 0 L :=
+    hiB.const_mul (-2*t)
+  have hiAt : IntervalIntegrable (fun q => t^2*(F q*sigma q^3)) volume 0 L :=
+    hiA.const_mul (t^2)
+  have hiCB : IntervalIntegrable (fun q => F q / sigma q + (-2*t)*(F q*sigma q)) volume 0 L :=
+    hiC.add hiBt
   have he : (∫ q in (0:ℝ)..L, v q) =
       ∫ q in (0:ℝ)..L, F q / sigma q + (-2*t)*(F q*sigma q) + t^2*(F q*sigma q^3) := by
     apply intervalIntegral.integral_congr_ae
@@ -119,9 +133,10 @@ theorem variance_certificate (κ χ u : ℝ) (hκ : 0 < κ) (hχ : 0 ≤ χ)
       dsimp [v,p]
       field_simp [ne_of_gt (sigma_pos q hq.1)] <;> ring)
   change A*(∫ q in (0:ℝ)..L, v q) = A*C-B^2
-  rw [he, intervalIntegral.integral_add (hiC.add (hiB.const_mul (-2*t))) (hiA.const_mul (t^2)),
-    intervalIntegral.integral_add hiC (hiB.const_mul (-2*t)),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  rw [he]
+  rw [intervalIntegral.integral_add hiCB hiAt]
+  rw [intervalIntegral.integral_add hiC hiBt]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
   change A*(C+(-2*t)*B+t^2*A) = A*C-B^2
   have htA : t*A = B := by dsimp [t]; field_simp [ne_of_gt hA]
   calc
@@ -143,10 +158,10 @@ theorem fluid_lemma (κ χ u mf c hp : ℝ)
     (hκ : 0 < κ) (hχ : 0 ≤ χ) (hu : 0 < u) (hδ : 0 < 1-κ*u)
     (hmf : 0 < mf) (hc : 0 < c) (hhp : 0 < hp) :
     let ρ := densityEnergy κ χ u mf c hp
-    let Π := pressureMass κ χ u mf c hp
+    let P := pressureMass κ χ u mf c hp
     let ρH := deriv (fun v => densityEnergy κ χ v mf c hp) u / beta κ u
-    let ΠH := deriv (fun v => pressureMass κ χ v mf c hp) u / beta κ u
-    0 < 3*Π ∧ 3*Π < ρ ∧ ΠH = ρ+Π ∧ ρ^2 < 3*Π*(ρH-3*ρ) := by
+    let PH := deriv (fun v => pressureMass κ χ v mf c hp) u / beta κ u
+    0 < 3*P ∧ 3*P < ρ ∧ PH = ρ+P ∧ ρ^2 < 3*P*(ρH-3*ρ) := by
   dsimp only
   rw [(hasDerivAt_densityEnergy κ χ u mf c hp hκ hχ hu hδ).deriv,
       (hasDerivAt_pressureMass κ χ u mf c hp hκ hχ hu hδ).deriv]
@@ -173,9 +188,9 @@ theorem fluid_excess_square (κ χ u mf c hp : ℝ)
     (hκ : 0 < κ) (hχ : 0 ≤ χ) (hu : 0 < u) (hδ : 0 < 1-κ*u)
     (hmf : 0 < mf) (hc : 0 < c) (hhp : 0 < hp) :
     let ρ := densityEnergy κ χ u mf c hp
-    let Π := pressureMass κ χ u mf c hp
+    let P := pressureMass κ χ u mf c hp
     let D := deriv (fun v => densityEnergy κ χ v mf c hp) u / beta κ u
-    D-3*ρ-ρ^2/(3*Π) = kineticConstant mf c hp *
+    D-3*ρ-ρ^2/(3*P) = kineticConstant mf c hp *
       (∫ q in (0:ℝ)..cutoff κ u, (energyOccupation κ χ u q / sigma q) *
         (1-(momentB κ χ u / momentA κ χ u)*sigma q^2)^2) := by
   dsimp only
@@ -196,33 +211,33 @@ theorem fluid_excess_square (κ χ u mf c hp : ℝ)
   field_simp [ne_of_gt hK, ne_of_gt hA, ne_of_gt hb] <;> ring
 
 /-- Algebraic consequences (C.19)–(C.20), usable without kinetic moments. -/
-theorem fluid_slope (ρ Π D : ℝ) (hΠ : 0 < Π) (hρ : 3*Π < ρ)
-    (hD : ρ^2 < 3*Π*(D-3*ρ)) :
-    let w := Π/ρ
-    let a := (ρ+Π)/D
+theorem fluid_slope (ρ P D : ℝ) (hP : 0 < P) (hρ : 3*P < ρ)
+    (hD : ρ^2 < 3*P*(D-3*ρ)) :
+    let w := P/ρ
+    let a := (ρ+P)/D
     0 < w ∧ w < 1/3 ∧ 0 < a ∧ a < 3*w*(1+w)/(1+9*w) ∧
       3*w*(1+w)/(1+9*w) < 1/3 := by
   dsimp only
   have hr : 0 < ρ := by linarith
-  have hprod : 0 < 3*Π*(D-3*ρ) := lt_of_le_of_lt (sq_nonneg ρ) hD
-  have hdiff : 0 < D-3*ρ := (mul_pos_iff_of_pos_left (show 0 < 3*Π by positivity)).mp hprod
+  have hprod : 0 < 3*P*(D-3*ρ) := lt_of_le_of_lt (sq_nonneg ρ) hD
+  have hdiff : 0 < D-3*ρ := (mul_pos_iff_of_pos_left (show 0 < 3*P by positivity)).mp hprod
   have hd : 0 < D := by linarith
-  have hw : 0 < Π/ρ := div_pos hΠ hr
-  have hw1 : Π/ρ < 1/3 := by rw [div_lt_iff₀ hr]; linarith
-  have hden : 0 < ρ*(ρ+9*Π) := by positivity
-  have he : 3*(Π/ρ)*(1+Π/ρ)/(1+9*(Π/ρ)) = 3*Π*(ρ+Π)/(ρ*(ρ+9*Π)) := by
-    field_simp [ne_of_gt hr, ne_of_gt (show 0 < ρ+9*Π by positivity),
-      ne_of_gt (show 0 < 1+9*(Π/ρ) by positivity)] <;> ring
-  refine ⟨hw, hw1, div_pos (add_pos hr hΠ) hd, ?_, ?_⟩
+  have hw : 0 < P/ρ := div_pos hP hr
+  have hw1 : P/ρ < 1/3 := by rw [div_lt_iff₀ hr]; linarith
+  have hden : 0 < ρ*(ρ+9*P) := by positivity
+  have he : 3*(P/ρ)*(1+P/ρ)/(1+9*(P/ρ)) = 3*P*(ρ+P)/(ρ*(ρ+9*P)) := by
+    field_simp [ne_of_gt hr, ne_of_gt (show 0 < ρ+9*P by positivity),
+      ne_of_gt (show 0 < 1+9*(P/ρ) by positivity)] <;> ring
+  refine ⟨hw, hw1, div_pos (add_pos hr hP) hd, ?_, ?_⟩
   · rw [he, div_lt_div_iff₀ hd hden]
-    have hx : 0 < 3*Π*D - ρ*(ρ+9*Π) := by
+    have hx : 0 < 3*P*D - ρ*(ρ+9*P) := by
       apply sub_pos.mpr
       nlinarith only [hD]
     apply sub_pos.mp
-    have hp := mul_pos (add_pos hr hΠ) hx
+    have hp := mul_pos (add_pos hr hP) hx
     convert hp using 1 <;> ring
-  · rw [div_lt_iff₀ (show 0 < 1+9*(Π/ρ) by positivity)]
-    have hp := mul_pos (sub_pos.mpr hw1) (show 0 < 1/3 + Π/ρ by positivity)
+  · rw [div_lt_iff₀ (show 0 < 1+9*(P/ρ) by positivity)]
+    have hp := mul_pos (sub_pos.mpr hw1) (show 0 < 1/3 + P/ρ by positivity)
     nlinarith only [hp]
 
 /-- Inverse enthalpy coordinate, so derivatives can also be expressed as
@@ -232,8 +247,11 @@ def uOfH (κ H : ℝ) : ℝ := (1 - Real.exp (-H))/κ
 theorem hasDerivAt_uOfH (κ H : ℝ) :
     HasDerivAt (uOfH κ) (Real.exp (-H)/κ) H := by
   have h := (Real.hasDerivAt_exp (-H)).comp H (hasDerivAt_id H).neg
-  convert ((hasDerivAt_const H (1:ℝ)).sub h).div_const κ using 1 <;>
-    simp [uOfH] <;> ring
+  convert ((hasDerivAt_const H (1:ℝ)).sub h).div_const κ using 1
+  all_goals first
+    | rfl
+    | (funext x; simp [uOfH, Function.comp_def, div_eq_mul_inv] <;> ring)
+    | (simp [uOfH, Function.comp_def, div_eq_mul_inv] <;> ring)
 
 theorem uOfH_physical (κ H : ℝ) (hκ : 0 < κ) (hH : 0 < H) :
     0 < uOfH κ H ∧ 0 < 1-κ*uOfH κ H := by
