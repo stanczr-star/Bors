@@ -1,0 +1,299 @@
+KINETIC CMP   |   LOCAL LEAN VERIFICATION
+28 December 2026
+
+Dorota Bors and Robert Stańczy
+Kinetic moment estimates and a one-sided Lyapunov barrier
+for the relativistic fermionic Michie–King equation
+
+Starting snapshot    https://github.com/stanczr-star/Bors/tree/b7c5fdcd863435fa9a4a245bbabc775d12dad498
+Mathlib              5e72202a29439c40e312324b7ad3cfe0de53ddec
+Lean (version 4.35.0-rc3, x86_64-unknown-linux-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+
+Command              bash scripts/verify_cmp.sh
+Build completed successfully (3546 jobs).
+PASS: four applications of the public interface.
+PASS: 204 public theorems checked. Allowed axioms: ['Classical.choice', 'Quot.sound', 'propext']
+
+The 16 source modules contain 109 explicit public theorems. The 204
+public theorem declarations reported by Lean also include automatically
+generated projections and equation lemmas. Every entry was checked with
+#print axioms. The inventory pass also examined dependencies of private
+helpers and definitions. No additional axioms or unfinished proofs were
+found. Lake emitted module-system suggestions for some Mathlib imports
+and non-fatal warnings in the original sources.
+
+This is a local check on Linux with the pinned dependency cache.
+The workflow has been prepared for GitHub Actions. No remote run is
+claimed here. The finite first vacuum radius is an assumption of the
+surface and sonic results. Global existence and uniqueness are separate.
+See CMP.md for hypotheses, theorem numbers and source links.
+
+MAIN RESULTS
+
+PASS  KineticCMP.XYReachable.bounds
+PASS  KineticCMP.piecewise_surface
+PASS  KineticCMP.RAR.Branch.radial_bounds
+PASS  KineticCMP.RAR.Branch.radius
+PASS  KineticCMP.optical_refined_bound
+PASS  KineticCMP.XYReachable.no_interface_light_ring
+PASS  KineticCMP.RAR.Branch.surface_deriv
+PASS  KineticCMP.RAR.Branch.no_light_rings
+PASS  KineticCMP.RAR.Branch.increasing_optical_radius
+PASS  KineticCMP.RAR.sonicLaw
+PASS  KineticCMP.RAR.physical_sonic_RAR
+
+THEOREM DECLARATIONS BY MODULE
+
+KineticCMP.Center: 2
+KineticCMP.Compactness: 18
+KineticCMP.DiluteRAR: 4
+KineticCMP.Enthalpy: 4
+KineticCMP.Fence: 3
+KineticCMP.Graph: 25
+KineticCMP.Interfaces: 5
+KineticCMP.Matching: 11
+KineticCMP.Optics: 16
+KineticCMP.Path: 25
+KineticCMP.PhysicalSonic: 10
+KineticCMP.Radial: 33
+KineticCMP.Results: 2
+KineticCMP.Sonic: 33
+KineticCMP.SonicBounds: 12
+KineticCMP.Surface: 1
+
+INPUT FILES   |   SHA-256
+
+1c35d635b8610dcab0f7607c01a7a1625b5d7563c3959d079b905e577d464449  .github/workflows/verify-cmp.yml
+759576890b413f5f6c2edb513b839d1afc525bbc6c6f48780c1962b643fab0e1  AppendixC.lean
+ef7647fcdc2be594a0f2bd2813df3a9c6b95ef3aebcca724c0d097ce1c40fb9e  KineticCMP/Center.lean
+1f8094d6ba65abcdb9647a401d81252d4b18ff84a79ba4baa700e2b0991ecc35  KineticCMP/Compactness.lean
+097b472cb8d5171d8da61ac370a467f1b2b94d2b81020907ba18046ab9885c6a  KineticCMP/DiluteRAR.lean
+1c866b32e52b325884e05a59e6b0c1a4ef8c83318c8d1cc72d676777f4f68044  KineticCMP/Enthalpy.lean
+06fc6e39153eacf3e853ccad7f595690cf13ca1522868d2a9a97795061c6fa91  KineticCMP/Fence.lean
+dd96d0320419bb013b9daf7561e9dd3fc4a0c4c5e4ab81720294be466e588814  KineticCMP/Graph.lean
+4c5440c3b90d175dddff2c63704ede01efab55cc3bd14ae5b4d24a0731decdf7  KineticCMP/Interfaces.lean
+429c0fdc550591f916749c574154ede799af602f2e3cd3dc0feae32a1d536e38  KineticCMP/Matching.lean
+ddd9424a9dab73df4dc5a8ad78b562ccedb2158d8445678130c88592c19b8cd3  KineticCMP/Optics.lean
+10e8510adb1341c23cb7ef3d1e59e596bea90e375e14a6d3ba2e33f54817179f  KineticCMP/Path.lean
+1fa35c899ad975a0779a953d40b1a20ff696b3226d379e35c0c53639be6fc15e  KineticCMP/PhysicalSonic.lean
+84df00af14ff84cf6c338b1a545f134d675bf98e8c328dcd207c9ce37aa393d4  KineticCMP/Radial.lean
+2e05f1650400d6d87842ac83d27d6fb1df70f802357c14ff8a8b414f41aaae07  KineticCMP/Results.lean
+b2333d28a4dbe8d1dd844481239f3f99fd1155c8ac437876344f18d11b96f81e  KineticCMP/Sonic.lean
+c29418fba98360208f0a746901ffe789343fbd934422ecec477ff1f5150d5e77  KineticCMP/SonicBounds.lean
+0da35b7298b1df57837d056de204f40da44ae4ea54573b9e7370a31a0196ad44  KineticCMP/Surface.lean
+40150294f71ac5b33aee46efcfc9295b409ad25e9835163ce065db3719d61836  KineticCMP.lean
+56ce2c251b9b9c848920bdadfe89c59ff8ff29bc5f891727b0abd5c589961d57  PhysicalBridge.lean
+81a013d90cb9dd45591da9ce1846163f21902322f783ac2a7e1ef34feb1a598d  RAR-TOV-with-Appendix-B 8.lean
+49425987a4fa8260c0d0f3ceacf94d3560e1c5791be0b836fb2e94bb62dce759  lake-manifest.json
+e4cef0ba507377326bebc6b34c675b157c00c90ad28fb6bcc76cd62c3773d26e  lakefile.toml
+bc84812c94489d1e3e191baa1dc10d5eb684382d7fe9d2a5ab085e72c1c67e47  lean-toolchain
+4d80863014f1c9402c68ebbb26e48d45da463a6b06cdb59ecad80a58f4c5a2ab  scripts/check_cmp.py
+91c7aefc70fa4a9e028619a7227e80fb597f786de7b144cb791a4629e1995a41  scripts/verify_cmp.sh
+08437b81eac8026d6d8b8511c69e9718f7d6925daaea0c8ff8ea3af53b101c97  tests/CMPExamples.lean
+
+LEAN OUTPUT   |   #print axioms
+
+'KineticCMP.center_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.mass_over_cube_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.apos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.dl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.dt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.wle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhaseAt.wpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Reachable.brecOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Reachable.compactness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Reachable.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.center_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.half_of_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.jump_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.segment_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.sonicB_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.sonicLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.sonic_crossing_RAR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.tendsto_momentC_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.cutoff_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.enthalpy_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.enthalpy_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.phase_H_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.below_from_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.below_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.higher_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.B0.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.B0_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.B_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.D.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.D_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.D_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.K_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.K_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.P7_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_max_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_mul_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Z_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Zp.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Zp_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.graph_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.graph_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.ray_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.ray_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.ray_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYReachable.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYReachable.brecOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYReachable.no_interface_light_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYReachable.toReachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.ray_lt_three_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.increasing_optical_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.interior_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.metric_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.no_light_rings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.surface_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.surface_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.enthalpy.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.interiorPhi.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.stellarPhi.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RARTOV.PhysicalBridge.X.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RARTOV.PhysicalBridge.Y.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.exteriorPhi_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.exterior_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.graph_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.no_circle_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.no_exterior_light_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.no_interior_light_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.no_schwarzschild_light_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.null_circle_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.opticalRadius_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.opticalRadius_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.optical_refined_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.no_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.refined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Bounds.wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.dx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.dy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.ha' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hw3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hx1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.hy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.lam_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.ray_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.XYAt.toPhase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.bounds_of_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.ray_lt_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.reachable_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.regular_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.surface_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.vacuum_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.at_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.falling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.rising' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.PhysicalPeak.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicConclusion.toPhysical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.physical_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.physical_sonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.radius_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.dm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.du' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hhp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hm0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hmf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hu0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.huc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hκ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.hχ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.mass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.no_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.no_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.potential_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.radial_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.surface_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.surface_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Vacuum.hm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Vacuum.hu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Vacuum.hz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.exists_regular_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.ofSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.Branch.sonic_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.RAR.physical_sonic_RAR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SinglePeak.falling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SinglePeak.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SinglePeak.rising' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SinglePeak.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Sonic.compactness_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Sonic.invariant_sector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Sonic.of_dilute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Sonic.sonic_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Sonic.transverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.H0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.Hr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.dH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.dx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.dy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hhc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hx1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.hy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.t0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.x0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.xr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicBranch.yr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.b0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.db' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.db0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.dw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.dw0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.SonicLaw.w0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.sonic_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hbder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hlower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hsmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hupper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.Dilute.hwder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.cross_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.dilute_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.sector_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KineticCMP.piecewise_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
