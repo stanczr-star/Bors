@@ -1,3 +1,5 @@
+> This archival note covers the original Appendix C supplement. For the current proofs and build instructions see [SHARP.md](SHARP.md), [GLOBAL.md](GLOBAL.md), [CMP.md](CMP.md) and the [current local report](verification/Bors_Sharp_audit.txt).
+
 # RAR–TOV formalization upgrade — candidate source
 
 Companion to Dorota Bors and Robert Stańczy, [arXiv:2611.28278v1](https://arxiv.org/abs/2611.28278).

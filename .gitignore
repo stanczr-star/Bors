@@ -1,0 +1,5 @@
+# Local Lean builds and the import alias generated from the original source
+/.lake/
+/RARTOVBase.lean
+/build.log
+/*-audit.log
