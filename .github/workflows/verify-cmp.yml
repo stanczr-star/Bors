@@ -1,0 +1,164 @@
+name: Verify Kinetic CMP
+
+# Install in .github/workflows. Only a push to cmp-kinetic can import a ZIP.
+on:
+  push:
+    branches: [cmp-kinetic, main]
+    paths:
+      - Bors.zip
+      - '**.lean'
+      - lean-toolchain
+      - lakefile.toml
+      - lake-manifest.json
+      - scripts/check_cmp.py
+      - scripts/verify_cmp.sh
+      - checks/check_polynomials.py
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unpack:
+    name: Expand the ZIP on cmp-kinetic
+    if: github.event_name == 'push' && github.ref == 'refs/heads/cmp-kinetic' && github.repository == 'stanczr-star/Bors' && github.event.repository.default_branch != 'cmp-kinetic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.publish.outputs.revision }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+      - name: Validate files and commit them to the upload branch
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/cmp-kinetic
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ ! -e Bors.zip && ! -L Bors.zip ]]; then
+            echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Never execute code from the archive in this write-enabled job.
+          python3 -I - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json, re, stat, subprocess, zipfile
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          def digest(raw):
+              return sha256(raw).hexdigest()
+
+          def current(name):
+              path = Path(name)
+              require(not any(p.is_symlink() for p in (path, *path.parents)), "Symbolic link in path")
+              if not path.exists():
+                  return None
+              require(path.is_file(), "Expected an ordinary file")
+              return digest(path.read_bytes())
+
+          archive = Path("Bors.zip")
+          require(not archive.is_symlink() and archive.is_file()
+                  and archive.stat().st_size <= 8000000, "Invalid archive")
+          allowed = re.compile(
+              r"(?:[A-Za-z][A-Za-z0-9_-]*\.md|\.gitignore|KineticCMP\.lean|"
+              r"lakefile\.toml|lake-manifest\.json|"
+              r"(?:KineticCMP|tests)/[A-Za-z][A-Za-z0-9_]*\.lean|"
+              r"scripts/(?:check_cmp\.py|verify_cmp\.sh)|"
+              r"(?:verification|checks)/[A-Za-z0-9_-]+\.(?:py|txt|md|sha256|tsv|log))")
+          data = {}
+          with zipfile.ZipFile(archive) as z:
+              members = z.infolist()
+              names = [e.filename for e in members]
+              require(1 < len(names) <= 250 and len(set(n.casefold() for n in names)) == len(names)
+                      and "Bors-update.json" in names, "Use the prepared Bors.zip with its manifest")
+              require(sum(e.file_size for e in members) <= 16000000, "Archive too large")
+              for e in members:
+                  require(e.filename == e.orig_filename and not e.is_dir()
+                          and stat.S_IFMT(e.external_attr >> 16) in (0, stat.S_IFREG)
+                          and e.file_size <= 2000000, "Invalid member")
+                  if e.filename != "Bors-update.json":
+                      require(allowed.fullmatch(e.filename), "Unexpected path in archive")
+                      data[e.filename] = z.read(e)
+              meta = json.loads(z.read("Bors-update.json"))
+          require(meta["format"] == "Bors-CMP-1" and set(meta["files"]) == set(data),
+                  "Manifest does not match archive")
+          for name, body in data.items():
+              record = meta["files"][name]
+              require(record["after"] == digest(body), "Damaged upload: " + name)
+              require(current(name) in (record["before"], record["after"]),
+                      "Different version of " + name + " on this branch. No files imported.")
+          # Validate every pinned input before writing anything.
+          locks = data["verification/Sharp.sha256"].decode().splitlines()
+          inherited = {"AppendixC.lean", "PhysicalBridge.lean", "lean-toolchain",
+                       "RAR-TOV-with-Appendix-B 8.lean", ".github/workflows/verify-cmp.yml"}
+          checked = set()
+          for line in locks:
+              expected, name = line.split("  ", 1)
+              require(name in inherited or allowed.fullmatch(name), "Invalid checksum path")
+              actual = digest(data[name]) if name in data else current(name)
+              require(expected == actual, "Incompatible build input: " + name)
+              checked.add(name)
+          require(inherited <= checked and "KineticCMP.lean" in checked, "Incomplete checksums")
+          for name, body in data.items():
+              dest = Path(name)
+              dest.parent.mkdir(exist_ok=True)
+              dest.write_bytes(body)
+              dest.chmod(0o755 if name.startswith("scripts/") else 0o644)
+          subprocess.run(["git", "add", "-f", "--", *sorted(data)], check=True)
+          print("Validated", len(data), "files and", len(checked), "pinned inputs.")
+          PY
+          git rm -- Bors.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Expand and validate the kinetic CMP update'
+          git push origin HEAD:refs/heads/cmp-kinetic
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo 'Files committed on cmp-kinetic. Review before merging into main.' >> "$GITHUB_STEP_SUMMARY"
+
+  verify-cmp:
+    name: Check Lean proofs and polynomial bounds
+    needs: unpack
+    if: ${{ !cancelled() && (needs.unpack.result == 'success' || needs.unpack.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.unpack.outputs.revision || github.sha }}
+          persist-credentials: false
+      - name: Check project layout and rational certificates
+        run: |
+          set -euo pipefail
+          if [[ -e Bors.zip || ! -f KineticCMP.lean ]]; then
+            echo "::error::Check the Bors.zip upload on the cmp-kinetic branch."
+            exit 1
+          fi
+          python3 checks/check_polynomials.py
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean and audit public theorems
+        run: bash scripts/verify_cmp.sh
+      - name: Save audit sources and logs
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: kinetic-cmp-verification
+          path: |
+            .lake/cmp-audit/
+            lake-manifest.json
+          include-hidden-files: true
+          if-no-files-found: warn
